@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tablet metal detector in 3D</title>
+<meta name="description" content="Turn the machine, look closer, take it apart. A 3D model made from photos.">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js" integrity="sha256-GLLnEQNapHBe4oFTClXcIzj/Be7T1wrhbVQQUoKnXtU=" crossorigin="anonymous"></script>
+<style>
+:root{--ink:#16191d;--soft:#565d66;--line:#c9cdd2;--page:#f5f6f7;--stage:#dfe2e5;--act:#1f3f8f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+header{padding:28px 0 20px}
+h1{font-size:clamp(28px,4.6vw,44px);line-height:1.1;letter-spacing:-.02em;margin:0 0 8px;font-weight:700;text-wrap:balance}
+header p{margin:0;color:var(--soft);max-width:none}
+.stage{background:var(--stage);border-radius:6px;overflow:hidden;position:relative}
+model-viewer{display:block;width:100%;height:min(72vh,760px);min-height:420px;background:var(--stage);--progress-bar-color:var(--act);--progress-bar-height:3px}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--soft);pointer-events:none}
+.bar{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding:16px 0 0}
+.views{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 16px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:#fff}
+:focus-visible{outline:3px solid #7f9be0;outline-offset:2px}
+.apart{display:flex;align-items:center;gap:14px;flex:1 1 280px;max-width:460px}
+.apart label{white-space:nowrap}
+.apart input{flex:1;min-width:0;height:44px;accent-color:var(--act);cursor:pointer}
+section{padding:44px 0 0;max-width:68ch}
+h2{font-size:22px;letter-spacing:-.01em;margin:0 0 8px}
+section p{margin:0 0 12px}
+footer{margin-top:52px;border-top:1px solid var(--line);padding:20px 0 36px;color:var(--soft);font-size:15px}
+@media(max-width:600px){.wrap{padding:0 16px}header{padding:20px 0 16px}model-viewer{height:62vh;min-height:380px}.views{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.views button{padding:0 4px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Tablet metal detector in 3D</h1>
+<p>Drag to turn it. Pinch or scroll to look closer. Move the slider to take it apart.</p>
+</header>
+<main>
+<div class="stage">
+<model-viewer id="v" src="machine.glb" alt="3D model of a tablet metal detector: a steel box with a touch screen on a pole, with a base on four red wheels" animation-name="take apart" environment-image="studio.hdr" tone-mapping="neutral" exposure="1" shadow-intensity="0.6" shadow-softness="0.8" camera-controls touch-action="pan-y" interaction-prompt="none" camera-orbit="35deg 72deg 105%" min-camera-orbit="auto 10deg 25%" max-camera-orbit="auto 100deg 260%" interpolation-decay="120"></model-viewer>
+<div id="msg" role="status">Loading the 3D model</div>
+</div>
+<div class="bar">
+<div class="views" role="group" aria-label="Choose a view">
+<button data-o="35deg 72deg 105%" aria-pressed="true">Front</button>
+<button data-o="-50deg 72deg 105%" aria-pressed="false">Left</button>
+<button data-o="140deg 70deg 105%" aria-pressed="false">Rear</button>
+<button data-o="32deg 62deg 48%" data-t="head" aria-pressed="false">Close</button>
+</div>
+<div class="apart"><label for="s">Take apart</label><input id="s" type="range" min="0" max="100" value="0"></div>
+</div>
+<section>
+<h2>Made from photos</h2>
+<p>This model was built from nine photos of the real machine, without a drawing. It has 55 separate parts, so any part can be moved, hidden or shown alone in a video.</p>
+<p>Sizes are estimates from the photos. The maker’s lettering and logo are left off, and hidden parts are simplified. It is made for showing the machine, not for manufacturing it.</p>
+</section>
+</main>
+<footer>3D model by Aryan Jain. Draft, December 2026.</footer>
+</div>
+<script>
+const v=document.getElementById('v'),s=document.getElementById('s'),m=document.getElementById('msg'),B=[...document.querySelectorAll('.views button')];
+let home,ready=false;
+const fail=()=>{if(!ready)m.textContent='The 3D model could not load. Check your internet connection and reload the page.'};
+v.addEventListener('error',fail);setTimeout(()=>{if(!customElements.get('model-viewer'))fail()},15000);
+v.addEventListener('load',()=>{ready=true;m.hidden=true;m.style.display='none';home=v.getCameraTarget();v.pause();apart()});
+function apart(){if(!ready)return;const f=s.value/100;v.currentTime=f*v.duration*.999;s.setAttribute('aria-valuetext',s.value+' percent apart')}
+function look(b){B.forEach(x=>x.setAttribute('aria-pressed',x===b));if(!ready)return;
+ v.cameraTarget=b.dataset.t?`${home.x}m ${(home.y+.27).toFixed(3)}m ${home.z}m`:'auto auto auto';
+ const p=b.dataset.o.split(' ');if(!b.dataset.t)p[2]=(105+s.value*.28)+'%';v.cameraOrbit=p.join(' ')}
+s.addEventListener('input',()=>{apart();const b=B.find(x=>x.getAttribute('aria-pressed')==='true');if(b&&!b.dataset.t)look(b);else if(!b&&ready){const o=v.getCameraOrbit();v.cameraOrbit=`${o.theta}rad ${o.phi}rad ${105+s.value*.28}%`}});
+B.forEach(b=>b.addEventListener('click',()=>look(b)));
+v.addEventListener('camera-change',e=>{if(e.detail.source==='user-interaction')B.forEach(x=>x.setAttribute('aria-pressed','false'))});
+</script>
+</body>
+</html>
